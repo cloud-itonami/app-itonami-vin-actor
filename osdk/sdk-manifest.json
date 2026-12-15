@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vin-actor-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiVinActor",
+  "ontologySha256": "ee695c098fa507f5d359e521879e867a8da3a5df6e7efc5f710541a6ac32daaa",
+  "ontologyMetadataSha256": "4d14eeefee4e5dafdfbb011ca3877813d1904e22f20cc76726016d50f86a6fd4",
+  "sdkTreeSha256": "84d95d3afcf9df50819e01297ef1e38a71be6f9d2ec482c5dd7cc8785b9ebca2",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "acdda6ff586b43b5810b4bced0c2553705b9b097b89de2e2d26fd2bb22fc7a04"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "553f1e4ceecdf59ab196438e78c94003e46fa2344074a0672e8afbb614d190b0"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "c830a537fc35fcb693ec9f3397450102e007f5ad6b5f1301e4f1f87b82bac8a7"
+    },
+    {
+      "path": "sdk/ontology/actions/activateManifestEntry.ts",
+      "sha256": "78e67ea8fa84f8a82c86f1a0baf8a58528c6efcf4e208b0afce3916b4d590f59"
+    },
+    {
+      "path": "sdk/ontology/actions/denyCellInvocation.ts",
+      "sha256": "11689cac7cda477f71850c4df3b39448db45b5ea2450d1c11d188e32997a3227"
+    },
+    {
+      "path": "sdk/ontology/actions/emitPlannerEffect.ts",
+      "sha256": "f15c0dca7fc24f0f698ba5c9be7b4ab10a7f62c94159ea04a94f5a10603b8c71"
+    },
+    {
+      "path": "sdk/ontology/actions/publishDidFragment.ts",
+      "sha256": "04a2c824e4276ffbfe11e2dbbee200ccfd9e0c631a340d4c93d5c8fec23a4be3"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyAttestationGate.ts",
+      "sha256": "465002d731eab30a1c8a672ff15a5b90b9273f68be7d35c34c1309cee3c93031"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyStorageChunk.ts",
+      "sha256": "9efffc3d19ac7c87e6afb0a890ae079a625d663e34e29149e03ff1365b7c3409"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "4c7527edd8d25a97d9088e4e4a19d6e178721697c32098f5be3cb62a137618df"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "cc3f8812a07ebc519b1ddfc9c929d880aee6898a868e69efbc4af2aef4bf7709"
+    },
+    {
+      "path": "sdk/ontology/objects/ActorManifestEntry.ts",
+      "sha256": "e196a6c02e2f31a3ef9224c31d8f7295e30126ee394f0472beda0c935b626169"
+    },
+    {
+      "path": "sdk/ontology/objects/CellInvocation.ts",
+      "sha256": "9d88c9b81b4dade8626840c8915b80788a1b344451f666f8997864ecb82d358d"
+    },
+    {
+      "path": "sdk/ontology/objects/DidDocumentFragment.ts",
+      "sha256": "cf11043c8ac811ea1da719dc5c0f3d44ea5451bb756949734f60417a8d41734f"
+    },
+    {
+      "path": "sdk/ontology/objects/PlannerEffect.ts",
+      "sha256": "6e3d2341d283aa8be94cc106ca918cafebe1a1114a6b373e8fadaeb6270f7996"
+    },
+    {
+      "path": "sdk/ontology/objects/StorageProfileChunk.ts",
+      "sha256": "8f458bb1669275c0ac63826639c6105d43b0bf3062c5fd91840bf4ae42fea17a"
+    },
+    {
+      "path": "sdk/ontology/objects/VinAttestationGate.ts",
+      "sha256": "3c1a6f13ebf5344c0c5ced08778e7c3e736dd65961ca94a99b1ab5e92159c57f"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
