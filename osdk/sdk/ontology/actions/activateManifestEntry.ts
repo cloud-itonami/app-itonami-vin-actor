@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateManifestEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    activatedAt: {
+      displayName: 'ActivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    declaredAt: {
-      displayName: 'DeclaredAt';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -29,20 +35,14 @@ export namespace activateManifestEntry {
       nullable: false;
       type: 'boolean';
     };
-    entryId: {
-      displayName: 'EntryId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    entryLabel: {
-      displayName: 'EntryLabel';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    entryType: {
-      displayName: 'EntryType';
+    entryKind: {
+      displayName: 'EntryKind';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -51,12 +51,6 @@ export namespace activateManifestEntry {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
-      type: 'string';
-    };
-    fragmentId: {
-      displayName: 'FragmentId';
-      multiplicity: false;
-      nullable: true;
       type: 'string';
     };
     governanceStatus: {
@@ -70,6 +64,24 @@ export namespace activateManifestEntry {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    manifestDigest: {
+      displayName: 'ManifestDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +98,32 @@ export namespace activateManifestEntry {
   };
 
   /**
-   * Activates a manifest entry by setting isActive to true, enabling the associated capability, trigger, runtime, or pipeline.
+   * Marks a manifest entry as active, enabling it to participate in cell invocation routing.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly activatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly declaredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entryId: ActionParam.PrimitiveType<'string'>;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entryLabel: ActionParam.PrimitiveType<'string'>;
-
-    readonly entryType: ActionParam.PrimitiveType<'string'>;
+    readonly entryKind: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
-
-    readonly fragmentId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly manifestDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace activateManifestEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Activates a manifest entry by setting isActive to true, enabling the associated capability, trigger, runtime, or pipeline.
+     * Marks a manifest entry as active, enabling it to participate in cell invocation routing.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateManifestEntry.Params,
@@ -132,29 +148,31 @@ export namespace activateManifestEntry {
 }
 
 /**
- * Activates a manifest entry by setting isActive to true, enabling the associated capability, trigger, runtime, or pipeline.
+ * Marks a manifest entry as active, enabling it to participate in cell invocation routing.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"timestamp">} [activatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [declaredAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entryId
- * @param {ActionParam.PrimitiveType<"string">} entryLabel
- * @param {ActionParam.PrimitiveType<"string">} entryType
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} entryKind
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} [fragmentId]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} manifestDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateManifestEntry extends ActionDefinition<activateManifestEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateManifestEntry';
-    description: 'Activates a manifest entry by setting isActive to true, enabling the associated capability, trigger, runtime, or pipeline.';
+    description: 'Marks a manifest entry as active, enabling it to participate in cell invocation routing.';
     displayName: 'Activate Manifest Entry';
     modifiedEntities: {
       ActorManifestEntry: {

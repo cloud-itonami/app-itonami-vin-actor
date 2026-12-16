@@ -17,23 +17,32 @@ import type {
 
 export namespace DidDocumentFragment {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'didValue'
+    | 'didIdentifier'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'fragmentId'
+    | 'fragmentDigest'
     | 'governanceStatus'
     | 'isPublished'
+    | 'ontologyVerificationState'
     | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verificationMethodCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly identifiedEntries: ActorManifestEntry.ObjectSet;
+    readonly publishedEntries: ActorManifestEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -43,9 +52,9 @@ export namespace DidDocumentFragment {
     /**
      *   property status: active
      *
-     *   display name: 'DidValue'
+     *   display name: 'DidIdentifier'
      */
-    readonly didValue: $PropType['string'] | undefined;
+    readonly didIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,15 +64,21 @@ export namespace DidDocumentFragment {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FragmentId'
+     *   display name: 'FragmentDigest'
      */
-    readonly fragmentId: $PropType['string'];
+    readonly fragmentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,9 +94,21 @@ export namespace DidDocumentFragment {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +121,6 @@ export namespace DidDocumentFragment {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerificationMethodCount'
-     */
-    readonly verificationMethodCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -121,16 +142,16 @@ export interface DidDocumentFragment extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'DidDocumentFragment';
-  primaryKeyApiName: 'fragmentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: DidDocumentFragment.ObjectSet;
     props: DidDocumentFragment.Props;
     linksType: DidDocumentFragment.Links;
     strictProps: DidDocumentFragment.StrictProps;
-    requiredProps: 'fragmentId';
+    requiredProps: 'entityId';
     apiName: 'DidDocumentFragment';
-    description: 'A fragment from the published .well-known/did.json, representing a verifiable identity declaration for the vin-actor boundary.';
+    description: 'A published fragment of the Decentralized Identifier document for the vin-actor boundary.';
     displayName: 'DID Document Fragment';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface DidDocumentFragment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      identifiedEntries: $ObjectMetadata.Link<ActorManifestEntry, true>;
+      publishedEntries: $ObjectMetadata.Link<ActorManifestEntry, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'fragmentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -160,9 +187,9 @@ export interface DidDocumentFragment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DidValue'
+       *   display name: 'DidIdentifier'
        */
-      didValue: $PropertyDef<'string', 'nullable', 'single'>;
+      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,15 +199,21 @@ export interface DidDocumentFragment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FragmentId'
+       *   display name: 'FragmentDigest'
        */
-      fragmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      fragmentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,9 +229,21 @@ export interface DidDocumentFragment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,16 +256,10 @@ export interface DidDocumentFragment extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerificationMethodCount'
-       */
-      verificationMethodCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.DidDocumentFragment';
     status: 'ACTIVE';
-    titleProperty: 'fragmentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const DidDocumentFragment = {
   type: 'object',
   apiName: 'DidDocumentFragment',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'fragmentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.DidDocumentFragment',

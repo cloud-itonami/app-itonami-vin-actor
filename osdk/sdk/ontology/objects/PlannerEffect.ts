@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CellInvocation } from './CellInvocation.js';
-import type { StorageProfileChunk } from './StorageProfileChunk.js';
+import type { VinAttestationGate } from './VinAttestationGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +18,33 @@ import type {
 
 export namespace PlannerEffect {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectId'
+    | 'effectPayload'
     | 'effectType'
     | 'egressPermitted'
     | 'emittedAt'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'invocationId'
     | 'isEmitted'
-    | 'payloadHash'
-    | 'recordKey'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly producingInvocation: $SingleLinkAccessor<CellInvocation>;
-    readonly targetedChunks: StorageProfileChunk.ObjectSet;
+    readonly originatingInvocation: $SingleLinkAccessor<CellInvocation>;
+    readonly requiredGates: VinAttestationGate.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,9 +54,9 @@ export namespace PlannerEffect {
     /**
      *   property status: active
      *
-     *   display name: 'EffectId'
+     *   display name: 'EffectPayload'
      */
-    readonly effectId: $PropType['string'];
+    readonly effectPayload: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,6 +78,12 @@ export namespace PlannerEffect {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -83,27 +96,21 @@ export namespace PlannerEffect {
     /**
      *   property status: active
      *
-     *   display name: 'InvocationId'
-     */
-    readonly invocationId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsEmitted'
      */
     readonly isEmitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PayloadHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly payloadHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordKey'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recordKey: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,17 +144,17 @@ export interface PlannerEffect extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PlannerEffect';
-  primaryKeyApiName: 'effectId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PlannerEffect.ObjectSet;
     props: PlannerEffect.Props;
     linksType: PlannerEffect.Links;
     strictProps: PlannerEffect.StrictProps;
-    requiredProps: 'effectId';
+    requiredProps: 'entityId';
     apiName: 'PlannerEffect';
-    description: 'A single :mst/put-record effect produced by the planner when all attestation gates are satisfied; represents the planned mutation against the storage profile.';
-    displayName: 'Planned Effect';
+    description: 'A :mst/put-record effect emitted by the Murakumo planner after all attestation gates pass.';
+    displayName: 'Planner Effect';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,19 +162,25 @@ export interface PlannerEffect extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      producingInvocation: $ObjectMetadata.Link<CellInvocation, false>;
-      targetedChunks: $ObjectMetadata.Link<StorageProfileChunk, true>;
+      originatingInvocation: $ObjectMetadata.Link<CellInvocation, false>;
+      requiredGates: $ObjectMetadata.Link<VinAttestationGate, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'effectId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,9 +190,9 @@ export interface PlannerEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EffectId'
+       *   display name: 'EffectPayload'
        */
-      effectId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      effectPayload: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,6 +214,12 @@ export interface PlannerEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -213,27 +232,21 @@ export interface PlannerEffect extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InvocationId'
-       */
-      invocationId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsEmitted'
        */
       isEmitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PayloadHash'
+       *   display name: 'OntologyVerificationState'
        */
-      payloadHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordKey'
+       *   display name: 'RepositoryAnchorId'
        */
-      recordKey: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +262,7 @@ export interface PlannerEffect extends $ObjectTypeDefinition {
     };
     rid: 'ri.PlannerEffect';
     status: 'ACTIVE';
-    titleProperty: 'effectId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +272,7 @@ export const PlannerEffect = {
   type: 'object',
   apiName: 'PlannerEffect',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'effectId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PlannerEffect',

@@ -1,7 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CellInvocation } from './CellInvocation.js';
+import type { PlannerEffect } from './PlannerEffect.js';
+import type { StorageProfileChunk } from './StorageProfileChunk.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,32 @@ import type {
 
 export namespace VinAttestationGate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'gateId'
-    | 'gateName'
+    | 'gateKind'
     | 'governanceStatus'
-    | 'invocationId'
     | 'isSatisfied'
-    | 'requiredForEffect'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'satisfiedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly invocationsRequiring: $SingleLinkAccessor<CellInvocation>;
+    readonly satisfiedByEffect: $SingleLinkAccessor<PlannerEffect>;
+    readonly verifiedByChunk: $SingleLinkAccessor<StorageProfileChunk>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,21 +59,21 @@ export namespace VinAttestationGate {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GateId'
+     *   display name: 'GateKind'
      */
-    readonly gateId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'GateName'
-     */
-    readonly gateName: $PropType['string'] | undefined;
+    readonly gateKind: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +83,21 @@ export namespace VinAttestationGate {
     /**
      *   property status: active
      *
-     *   display name: 'InvocationId'
-     */
-    readonly invocationId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsSatisfied'
      */
     readonly isSatisfied: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiredForEffect'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requiredForEffect: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,17 +137,17 @@ export interface VinAttestationGate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'VinAttestationGate';
-  primaryKeyApiName: 'gateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: VinAttestationGate.ObjectSet;
     props: VinAttestationGate.Props;
     linksType: VinAttestationGate.Links;
     strictProps: VinAttestationGate.StrictProps;
-    requiredProps: 'gateId';
+    requiredProps: 'entityId';
     apiName: 'VinAttestationGate';
-    description: 'A required attestation that must be present before the planner emits any effect; the gate is the sole authority for allowing or denying a cell invocation.';
-    displayName: 'Attestation Gate';
+    description: 'A required attestation gate that must be satisfied before the planner may emit any effect for a cell invocation.';
+    displayName: 'VIN Attestation Gate';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +155,25 @@ export interface VinAttestationGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      invocationsRequiring: $ObjectMetadata.Link<CellInvocation, false>;
+      satisfiedByEffect: $ObjectMetadata.Link<PlannerEffect, false>;
+      verifiedByChunk: $ObjectMetadata.Link<StorageProfileChunk, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'gateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,21 +189,21 @@ export interface VinAttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GateId'
+       *   display name: 'GateKind'
        */
-      gateId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'GateName'
-       */
-      gateName: $PropertyDef<'string', 'nullable', 'single'>;
+      gateKind: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +213,21 @@ export interface VinAttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InvocationId'
-       */
-      invocationId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsSatisfied'
        */
       isSatisfied: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiredForEffect'
+       *   display name: 'OntologyVerificationState'
        */
-      requiredForEffect: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +249,7 @@ export interface VinAttestationGate extends $ObjectTypeDefinition {
     };
     rid: 'ri.VinAttestationGate';
     status: 'ACTIVE';
-    titleProperty: 'gateId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +259,7 @@ export const VinAttestationGate = {
   type: 'object',
   apiName: 'VinAttestationGate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'gateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.VinAttestationGate',

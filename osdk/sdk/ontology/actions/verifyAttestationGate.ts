@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyAttestationGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,20 +29,20 @@ export namespace verifyAttestationGate {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    gateId: {
-      displayName: 'GateId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    gateName: {
-      displayName: 'GateName';
+    gateKind: {
+      displayName: 'GateKind';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,23 +53,23 @@ export namespace verifyAttestationGate {
       nullable: false;
       type: 'string';
     };
-    invocationId: {
-      displayName: 'InvocationId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     isSatisfied: {
       displayName: 'IsSatisfied';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    requiredForEffect: {
-      displayName: 'RequiredForEffect';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     satisfiedAt: {
       displayName: 'SatisfiedAt';
@@ -86,26 +92,28 @@ export namespace verifyAttestationGate {
   };
 
   /**
-   * Marks an attestation gate as satisfied, updating isSatisfied and satisfiedAt. This is a prerequisite for any effect emission.
+   * Marks an attestation gate as satisfied, unblocking planner effect emission.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gateId: ActionParam.PrimitiveType<'string'>;
-
-    readonly gateName: ActionParam.PrimitiveType<'string'>;
+    readonly gateKind: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly invocationId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly isSatisfied: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly requiredForEffect?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly satisfiedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -117,7 +125,7 @@ export namespace verifyAttestationGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an attestation gate as satisfied, updating isSatisfied and satisfiedAt. This is a prerequisite for any effect emission.
+     * Marks an attestation gate as satisfied, unblocking planner effect emission.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyAttestationGate.Params,
@@ -132,21 +140,22 @@ export namespace verifyAttestationGate {
 }
 
 /**
- * Marks an attestation gate as satisfied, updating isSatisfied and satisfiedAt. This is a prerequisite for any effect emission.
+ * Marks an attestation gate as satisfied, unblocking planner effect emission.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} gateId
- * @param {ActionParam.PrimitiveType<"string">} gateName
+ * @param {ActionParam.PrimitiveType<"string">} gateKind
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [invocationId]
  * @param {ActionParam.PrimitiveType<"boolean">} isSatisfied
- * @param {ActionParam.PrimitiveType<"boolean">} [requiredForEffect]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} satisfiedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +163,7 @@ export namespace verifyAttestationGate {
 export interface verifyAttestationGate extends ActionDefinition<verifyAttestationGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyAttestationGate';
-    description: 'Marks an attestation gate as satisfied, updating isSatisfied and satisfiedAt. This is a prerequisite for any effect emission.';
+    description: 'Marks an attestation gate as satisfied, unblocking planner effect emission.';
     displayName: 'Verify Attestation Gate';
     modifiedEntities: {
       VinAttestationGate: {

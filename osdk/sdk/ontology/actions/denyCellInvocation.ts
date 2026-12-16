@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace denyCellInvocation {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -23,10 +29,10 @@ export namespace denyCellInvocation {
       nullable: false;
       type: 'boolean';
     };
-    entryId: {
-      displayName: 'EntryId';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     executionMode: {
@@ -41,14 +47,8 @@ export namespace denyCellInvocation {
       nullable: false;
       type: 'string';
     };
-    invocationId: {
-      displayName: 'InvocationId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    invocationSource: {
-      displayName: 'InvocationSource';
+    invocationPayload: {
+      displayName: 'InvocationPayload';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,6 +65,18 @@ export namespace denyCellInvocation {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -77,8 +89,8 @@ export namespace denyCellInvocation {
       nullable: false;
       type: 'string';
     };
-    vinValue: {
-      displayName: 'VinValue';
+    vinIdentifier: {
+      displayName: 'VinIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,38 +98,42 @@ export namespace denyCellInvocation {
   };
 
   /**
-   * Denies an incoming cell invocation by setting isDenied to true, preventing any effect emission for this invocation.
+   * Sets the invocation to denied state, blocking any planner effect emission for this invocation.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entryId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly invocationId: ActionParam.PrimitiveType<'string'>;
-
-    readonly invocationSource: ActionParam.PrimitiveType<'string'>;
+    readonly invocationPayload: ActionParam.PrimitiveType<'string'>;
 
     readonly invokedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly isDenied?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly vinValue: ActionParam.PrimitiveType<'string'>;
+    readonly vinIdentifier: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Denies an incoming cell invocation by setting isDenied to true, preventing any effect emission for this invocation.
+     * Sets the invocation to denied state, blocking any planner effect emission for this invocation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: denyCellInvocation.Params,
@@ -132,29 +148,31 @@ export namespace denyCellInvocation {
 }
 
 /**
- * Denies an incoming cell invocation by setting isDenied to true, preventing any effect emission for this invocation.
+ * Sets the invocation to denied state, blocking any planner effect emission for this invocation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} [entryId]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} invocationId
- * @param {ActionParam.PrimitiveType<"string">} invocationSource
+ * @param {ActionParam.PrimitiveType<"string">} invocationPayload
  * @param {ActionParam.PrimitiveType<"timestamp">} invokedAt
  * @param {ActionParam.PrimitiveType<"boolean">} [isDenied]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} vinValue
+ * @param {ActionParam.PrimitiveType<"string">} vinIdentifier
  */
 export interface denyCellInvocation extends ActionDefinition<denyCellInvocation.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'denyCellInvocation';
-    description: 'Denies an incoming cell invocation by setting isDenied to true, preventing any effect emission for this invocation.';
+    description: 'Sets the invocation to denied state, blocking any planner effect emission for this invocation.';
     displayName: 'Deny Cell Invocation';
     modifiedEntities: {
       CellInvocation: {
