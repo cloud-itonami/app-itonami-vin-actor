@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitPlannerEffect {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    effectId: {
-      displayName: 'EffectId';
+    effectPayload: {
+      displayName: 'EffectPayload';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -38,8 +44,14 @@ export namespace emitPlannerEffect {
     emittedAt: {
       displayName: 'EmittedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,28 +65,22 @@ export namespace emitPlannerEffect {
       nullable: false;
       type: 'string';
     };
-    invocationId: {
-      displayName: 'InvocationId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     isEmitted: {
       displayName: 'IsEmitted';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    payloadHash: {
-      displayName: 'PayloadHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    recordKey: {
-      displayName: 'RecordKey';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,30 +98,32 @@ export namespace emitPlannerEffect {
   };
 
   /**
-   * Emits a planned :mst/put-record effect by setting isEmitted to true and recording emittedAt. Blocked if any required gate is unsatisfied.
+   * Emits a :mst/put-record effect, gated on all required attestation gates being satisfied.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly effectId: ActionParam.PrimitiveType<'string'>;
+    readonly effectPayload: ActionParam.PrimitiveType<'string'>;
 
     readonly effectType: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly emittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly emittedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly invocationId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly isEmitted?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly payloadHash: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly recordKey: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace emitPlannerEffect {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Emits a planned :mst/put-record effect by setting isEmitted to true and recording emittedAt. Blocked if any required gate is unsatisfied.
+     * Emits a :mst/put-record effect, gated on all required attestation gates being satisfied.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitPlannerEffect.Params,
@@ -140,30 +148,31 @@ export namespace emitPlannerEffect {
 }
 
 /**
- * Emits a planned :mst/put-record effect by setting isEmitted to true and recording emittedAt. Blocked if any required gate is unsatisfied.
+ * Emits a :mst/put-record effect, gated on all required attestation gates being satisfied.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} effectId
+ * @param {ActionParam.PrimitiveType<"string">} effectPayload
  * @param {ActionParam.PrimitiveType<"string">} effectType
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [emittedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} emittedAt
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [invocationId]
  * @param {ActionParam.PrimitiveType<"boolean">} [isEmitted]
- * @param {ActionParam.PrimitiveType<"string">} payloadHash
- * @param {ActionParam.PrimitiveType<"string">} recordKey
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface emitPlannerEffect extends ActionDefinition<emitPlannerEffect.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitPlannerEffect';
-    description: 'Emits a planned :mst/put-record effect by setting isEmitted to true and recording emittedAt. Blocked if any required gate is unsatisfied.';
+    description: 'Emits a :mst/put-record effect, gated on all required attestation gates being satisfied.';
     displayName: 'Emit Planner Effect';
     modifiedEntities: {
       PlannerEffect: {

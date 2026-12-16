@@ -6,117 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-vin-actor")
   (:iri-base "https://itonami.cloud/ns/vin-actor-boundary#")
-
-  (class :vin-actor-boundary/VinAttestationGate
-    (:extends [:kotoba/Resource])
-    (:implements [:vin-actor-boundary/DomainGovernedArtifact])
-    (:primary-key :vin-actor-boundary/gateId)
-    (:required [:vin-actor-boundary/gateId :vin-actor-boundary/gateName :vin-actor-boundary/isSatisfied :vin-actor-boundary/satisfiedAt :vin-actor-boundary/requiredForEffect :vin-actor-boundary/invocationId])
-    (:invariant "No PlannerEffect may have isEmitted=true unless every VinAttestationGate linked to the producing CellInvocation has isSatisfied=true.")
-    (:meaning "governor"))
-
-  (class :vin-actor-boundary/PlannerEffect
-    (:extends [:kotoba/Resource])
-    (:implements [:vin-actor-boundary/DomainGovernedArtifact])
-    (:primary-key :vin-actor-boundary/effectId)
-    (:required [:vin-actor-boundary/effectId :vin-actor-boundary/effectType :vin-actor-boundary/recordKey :vin-actor-boundary/payloadHash :vin-actor-boundary/emittedAt :vin-actor-boundary/isEmitted :vin-actor-boundary/invocationId])
-    (:invariant "A VinAttestationGate with requiredForEffect=true must be satisfied before any effect is emitted for its associated CellInvocation.")
-    (:meaning "gatekeeper"))
-
-  (class :vin-actor-boundary/CellInvocation
-    (:extends [:kotoba/Resource])
-    (:implements [:vin-actor-boundary/DomainGovernedArtifact])
-    (:primary-key :vin-actor-boundary/invocationId)
-    (:required [:vin-actor-boundary/invocationId :vin-actor-boundary/vinValue :vin-actor-boundary/invokedAt :vin-actor-boundary/invocationSource :vin-actor-boundary/isDenied :vin-actor-boundary/entryId])
-    (:invariant "A PlannerEffect may only target a StorageProfileChunk that has isVerified=true; unverified chunks must not receive effects.")
-    (:meaning "boundary"))
-
-  (class :vin-actor-boundary/StorageProfileChunk
-    (:extends [:kotoba/Resource])
-    (:implements [:vin-actor-boundary/DomainGovernedArtifact])
-    (:primary-key :vin-actor-boundary/chunkId)
-    (:required [:vin-actor-boundary/chunkId :vin-actor-boundary/chunkIndex :vin-actor-boundary/chunkSizeBytes :vin-actor-boundary/isVerified :vin-actor-boundary/verifiedAt :vin-actor-boundary/effectId])
-    (:invariant "An ActorManifestEntry with isActive=false must not have any CellInvocation linked through manifestDeclaresCapability.")
-    (:meaning "warden"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :vin-actor-boundary/ActorManifestEntry
     (:extends [:kotoba/Resource])
-    (:implements [:vin-actor-boundary/DomainGovernedArtifact])
-    (:primary-key :vin-actor-boundary/entryId)
-    (:required [:vin-actor-boundary/entryId :vin-actor-boundary/entryType :vin-actor-boundary/entryLabel :vin-actor-boundary/isActive :vin-actor-boundary/declaredAt :vin-actor-boundary/fragmentId])
-    (:invariant "A DidDocumentFragment must have isPublished=true before any ActorManifestEntry is linked through didFragmentIdentifiesActor.")
-    (:meaning "sealer"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vin-actor-boundary/entityId)
+    (:required [:vin-actor-boundary/entityId :vin-actor-boundary/entryKind :vin-actor-boundary/manifestDigest :vin-actor-boundary/isActive :vin-actor-boundary/activatedAt])
+    (:invariant "No planner effect may be emitted unless every VinAttestationGate linked to the originating CellInvocation is satisfied.")
+    (:meaning "deny-by-default planner that converts cell invocations into planner effects only when all attestation gates are satisfied"))
+
+  (class :vin-actor-boundary/CellInvocation
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vin-actor-boundary/entityId)
+    (:required [:vin-actor-boundary/entityId :vin-actor-boundary/invocationPayload :vin-actor-boundary/vinIdentifier :vin-actor-boundary/invokedAt :vin-actor-boundary/isDenied])
+    (:invariant "A gate cannot transition from unsatisfied to satisfied without a valid validationDigest binding.")
+    (:meaning "tracks the satisfaction state of all required attestation gates for a given invocation context"))
+
+  (class :vin-actor-boundary/PlannerEffect
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vin-actor-boundary/entityId)
+    (:required [:vin-actor-boundary/entityId :vin-actor-boundary/effectType :vin-actor-boundary/effectPayload :vin-actor-boundary/emittedAt :vin-actor-boundary/isEmitted])
+    (:invariant "An entry cannot be active without a recorded activatedAt timestamp.")
+    (:meaning "governs the activation and deactivation lifecycle of actor manifest entries"))
 
   (class :vin-actor-boundary/DidDocumentFragment
     (:extends [:kotoba/Resource])
-    (:implements [:vin-actor-boundary/DomainGovernedArtifact])
-    (:primary-key :vin-actor-boundary/fragmentId)
-    (:required [:vin-actor-boundary/fragmentId :vin-actor-boundary/didValue :vin-actor-boundary/verificationMethodCount :vin-actor-boundary/isPublished :vin-actor-boundary/publishedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vin-actor-boundary/entityId)
+    (:required [:vin-actor-boundary/entityId :vin-actor-boundary/didIdentifier :vin-actor-boundary/fragmentDigest :vin-actor-boundary/isPublished :vin-actor-boundary/publishedAt])
+    (:invariant "A fragment cannot be marked published without a valid fragmentDigest.")
+    (:meaning "publishes DID document fragments and maintains their publication state"))
+
+  (class :vin-actor-boundary/VinAttestationGate
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vin-actor-boundary/entityId)
+    (:required [:vin-actor-boundary/entityId :vin-actor-boundary/gateKind :vin-actor-boundary/isSatisfied :vin-actor-boundary/satisfiedAt])
+    (:invariant "A chunk cannot be verified unless its chunkDigest matches the expected value.")
+    (:meaning "verifies storage profile chunks against expected digests to ensure integrity"))
+
+  (class :vin-actor-boundary/StorageProfileChunk
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vin-actor-boundary/entityId)
+    (:required [:vin-actor-boundary/entityId :vin-actor-boundary/chunkIndex :vin-actor-boundary/chunkDigest :vin-actor-boundary/isVerified :vin-actor-boundary/verifiedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A fragment from the published .well-known/did.json, representing a verifiable identity declaration for the vin-actor boundary."))
+    (:meaning "A verified chunk of the storage-profile.edn, used to validate the actor's storage posture."))
 
-  (relation :vin-actor-boundary/invocationRequiresGates
-    (:from :vin-actor-boundary/CellInvocation)
-    (:to :vin-actor-boundary/VinAttestationGate)
-    (:foreign-key :vin-actor-boundary/invocationId))
-
-  (relation :vin-actor-boundary/invocationProducesEffects
+  (relation :vin-actor-boundary/cellInvocationProducesPlannerEffect
     (:from :vin-actor-boundary/CellInvocation)
     (:to :vin-actor-boundary/PlannerEffect)
-    (:foreign-key :vin-actor-boundary/invocationId))
+    (:foreign-key :vin-actor-boundary/entityId))
 
-  (relation :vin-actor-boundary/effectTargetsChunk
+  (relation :vin-actor-boundary/plannerEffectRequiresAttestationGate
     (:from :vin-actor-boundary/PlannerEffect)
-    (:to :vin-actor-boundary/StorageProfileChunk)
-    (:foreign-key :vin-actor-boundary/effectId))
+    (:to :vin-actor-boundary/VinAttestationGate)
+    (:foreign-key :vin-actor-boundary/entityId))
 
-  (relation :vin-actor-boundary/manifestDeclaresCapability
+  (relation :vin-actor-boundary/actorManifestEntryDeclaresCellInvocation
     (:from :vin-actor-boundary/ActorManifestEntry)
     (:to :vin-actor-boundary/CellInvocation)
-    (:foreign-key :vin-actor-boundary/entryId))
+    (:foreign-key :vin-actor-boundary/entityId))
 
-  (relation :vin-actor-boundary/didFragmentIdentifiesActor
+  (relation :vin-actor-boundary/didDocumentFragmentPublishesManifestEntry
     (:from :vin-actor-boundary/DidDocumentFragment)
     (:to :vin-actor-boundary/ActorManifestEntry)
-    (:foreign-key :vin-actor-boundary/fragmentId))
+    (:foreign-key :vin-actor-boundary/entityId))
 
-  (action :vin-actor-boundary/verify-attestation-gate
-    (:target :vin-actor-boundary/VinAttestationGate)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks an attestation gate as satisfied, updating isSatisfied and satisfiedAt. This is a prerequisite for any effect emission."))
+  (relation :vin-actor-boundary/storageProfileChunkVerifiesAttestationGate
+    (:from :vin-actor-boundary/StorageProfileChunk)
+    (:to :vin-actor-boundary/VinAttestationGate)
+    (:foreign-key :vin-actor-boundary/entityId))
 
-  (action :vin-actor-boundary/emit-planner-effect
-    (:target :vin-actor-boundary/PlannerEffect)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Emits a planned :mst/put-record effect by setting isEmitted to true and recording emittedAt. Blocked if any required gate is unsatisfied."))
+  (cross-relation :vin-actor-boundary/vinActorBoundaryToRepositoryAnchor
+    (:from :vin-actor-boundary/ActorManifestEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :vin-actor-boundary/repositoryAnchorId))
 
-  (action :vin-actor-boundary/deny-cell-invocation
-    (:target :vin-actor-boundary/CellInvocation)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Denies an incoming cell invocation by setting isDenied to true, preventing any effect emission for this invocation."))
-
-  (action :vin-actor-boundary/verify-storage-chunk
-    (:target :vin-actor-boundary/StorageProfileChunk)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a storage profile chunk as verified, setting isVerified to true and recording verifiedAt."))
+  (cross-relation :vin-actor-boundary/vinActorBoundaryToCanonicalParent
+    (:from :vin-actor-boundary/ActorManifestEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :vin-actor-boundary/canonicalTargetId))
 
   (action :vin-actor-boundary/activate-manifest-entry
     (:target :vin-actor-boundary/ActorManifestEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Activates a manifest entry by setting isActive to true, enabling the associated capability, trigger, runtime, or pipeline."))
+    (:meaning "Marks a manifest entry as active, enabling it to participate in cell invocation routing."))
+
+  (action :vin-actor-boundary/deny-cell-invocation
+    (:target :vin-actor-boundary/CellInvocation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the invocation to denied state, blocking any planner effect emission for this invocation."))
+
+  (action :vin-actor-boundary/emit-planner-effect
+    (:target :vin-actor-boundary/PlannerEffect)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Emits a :mst/put-record effect, gated on all required attestation gates being satisfied."))
 
   (action :vin-actor-boundary/publish-did-fragment
     (:target :vin-actor-boundary/DidDocumentFragment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publishes a DID document fragment by setting isPublished to true and recording publishedAt."))
+    (:meaning "Publishes a DID document fragment to the well-known DID endpoint."))
+
+  (action :vin-actor-boundary/verify-attestation-gate
+    (:target :vin-actor-boundary/VinAttestationGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an attestation gate as satisfied, unblocking planner effect emission."))
+
+  (action :vin-actor-boundary/verify-storage-chunk
+    (:target :vin-actor-boundary/StorageProfileChunk)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verifies the integrity of a storage profile chunk against its expected digest."))
 
 )

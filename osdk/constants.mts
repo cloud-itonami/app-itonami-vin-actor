@@ -3,8 +3,30 @@ export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.vinactorboundary" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiVinActor" as const;
 export const ONTOLOGY_DISPLAY_NAME = "VIN Actor Boundary Ontology" as const;
-export const ONTOLOGY_SUMMARY = "A deny-by-default planner ontology that models the pure actor boundary for VIN / vehicle-registration effects, enforcing attestation gates before any effect emission." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_SUMMARY = "A deny-by-default ontology for the VIN vehicle-registration actor boundary, modelling manifest entries, cell invocations, planner effects, DID fragments, attestation gates, and storage chunks." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "vinActorBoundaryToRepositoryAnchor",
+    "fromObject": "ActorManifestEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "vinActorBoundaryToCanonicalParent",
+    "fromObject": "ActorManifestEntry",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 3 as const;
 export const SDK_PACKAGE_NAME = "@itonami/vin-actor-boundary-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,37 +39,37 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "VinAttestationGate": "gateId",
-  "PlannerEffect": "effectId",
-  "CellInvocation": "invocationId",
-  "StorageProfileChunk": "chunkId",
-  "ActorManifestEntry": "entryId",
-  "DidDocumentFragment": "fragmentId"
+  "ActorManifestEntry": "entityId",
+  "CellInvocation": "entityId",
+  "PlannerEffect": "entityId",
+  "DidDocumentFragment": "entityId",
+  "VinAttestationGate": "entityId",
+  "StorageProfileChunk": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
-  "verify-attestation-gate": {
-    "objectType": "VinAttestationGate",
-    "primaryKey": "gateId"
-  },
-  "emit-planner-effect": {
-    "objectType": "PlannerEffect",
-    "primaryKey": "effectId"
+  "activate-manifest-entry": {
+    "objectType": "ActorManifestEntry",
+    "primaryKey": "entityId"
   },
   "deny-cell-invocation": {
     "objectType": "CellInvocation",
-    "primaryKey": "invocationId"
+    "primaryKey": "entityId"
   },
-  "verify-storage-chunk": {
-    "objectType": "StorageProfileChunk",
-    "primaryKey": "chunkId"
-  },
-  "activate-manifest-entry": {
-    "objectType": "ActorManifestEntry",
-    "primaryKey": "entryId"
+  "emit-planner-effect": {
+    "objectType": "PlannerEffect",
+    "primaryKey": "entityId"
   },
   "publish-did-fragment": {
     "objectType": "DidDocumentFragment",
-    "primaryKey": "fragmentId"
+    "primaryKey": "entityId"
+  },
+  "verify-attestation-gate": {
+    "objectType": "VinAttestationGate",
+    "primaryKey": "entityId"
+  },
+  "verify-storage-chunk": {
+    "objectType": "StorageProfileChunk",
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

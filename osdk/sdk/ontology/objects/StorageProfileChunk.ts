@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PlannerEffect } from './PlannerEffect.js';
+import type { VinAttestationGate } from './VinAttestationGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,38 @@ import type {
 
 export namespace StorageProfileChunk {
   export type PropertyKeys =
-    | 'chunkId'
+    | 'canonicalTargetId'
+    | 'chunkDigest'
     | 'chunkIndex'
-    | 'chunkSizeBytes'
     | 'createdAt'
-    | 'effectId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'verifiedAt';
 
   export interface Links {
-    readonly targetingEffects: $SingleLinkAccessor<PlannerEffect>;
+    readonly verifyingChunks: VinAttestationGate.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChunkId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chunkId: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ChunkDigest'
+     */
+    readonly chunkDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,27 +58,21 @@ export namespace StorageProfileChunk {
     /**
      *   property status: active
      *
-     *   display name: 'ChunkSizeBytes'
-     */
-    readonly chunkSizeBytes: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'EffectId'
-     */
-    readonly effectId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -89,6 +91,18 @@ export namespace StorageProfileChunk {
      *   display name: 'IsVerified'
      */
     readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface StorageProfileChunk extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'StorageProfileChunk';
-  primaryKeyApiName: 'chunkId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: StorageProfileChunk.ObjectSet;
     props: StorageProfileChunk.Props;
     linksType: StorageProfileChunk.Links;
     strictProps: StorageProfileChunk.StrictProps;
-    requiredProps: 'chunkId';
+    requiredProps: 'entityId';
     apiName: 'StorageProfileChunk';
-    description: "A chunk of the :kotoba/local-agent-kagi-chunks-v1 storage profile, representing a segment of the local agent's key-value store configuration.";
+    description: "A verified chunk of the storage-profile.edn, used to validate the actor's storage posture.";
     displayName: 'Storage Profile Chunk';
     icon: {
       type: 'blueprint';
@@ -146,24 +160,30 @@ export interface StorageProfileChunk extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      targetingEffects: $ObjectMetadata.Link<PlannerEffect, false>;
+      verifyingChunks: $ObjectMetadata.Link<VinAttestationGate, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'chunkId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChunkId'
+       *   display name: 'CanonicalTargetId'
        */
-      chunkId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ChunkDigest'
+       */
+      chunkDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,27 +193,21 @@ export interface StorageProfileChunk extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ChunkSizeBytes'
-       */
-      chunkSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EffectId'
-       */
-      effectId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,6 +229,18 @@ export interface StorageProfileChunk extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -233,7 +259,7 @@ export interface StorageProfileChunk extends $ObjectTypeDefinition {
     };
     rid: 'ri.StorageProfileChunk';
     status: 'ACTIVE';
-    titleProperty: 'chunkId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const StorageProfileChunk = {
   type: 'object',
   apiName: 'StorageProfileChunk',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'chunkId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.StorageProfileChunk',

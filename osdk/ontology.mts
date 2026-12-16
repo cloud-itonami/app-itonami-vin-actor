@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,99 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-vin-actor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objVinAttestationGate = defineObject({
-  apiName: "VinAttestationGate",
-  displayName: "Attestation Gate",
-  pluralDisplayName: "Attestation Gates",
-  description: "A required attestation that must be present before the planner emits any effect; the gate is the sole authority for allowing or denying a cell invocation.",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateId",
+export const objActorManifestEntry = defineObject({
+  apiName: "ActorManifestEntry",
+  displayName: "Actor Manifest Entry",
+  pluralDisplayName: "Actor Manifest Entrys",
+  description: "A tracked declaration entry within the actor-manifest.jsonld, describing capabilities, triggers, runtime, or pipeline segments.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    gateId: str(),
-    gateName: str(),
-    isSatisfied: bool(),
-    satisfiedAt: ts(),
-    requiredForEffect: bool(),
-    invocationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPlannerEffect = defineObject({
-  apiName: "PlannerEffect",
-  displayName: "Planned Effect",
-  pluralDisplayName: "Planned Effects",
-  description: "A single :mst/put-record effect produced by the planner when all attestation gates are satisfied; represents the planned mutation against the storage profile.",
-  primaryKeyPropertyApiName: "effectId",
-  titlePropertyApiName: "effectId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    effectId: str(),
-    effectType: str(),
-    recordKey: str(),
-    payloadHash: str(),
-    emittedAt: ts(),
-    isEmitted: bool(),
-    invocationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    entryKind: str(),
+    manifestDigest: str(),
+    isActive: bool(),
+    activatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,69 +154,49 @@ export const objCellInvocation = defineObject({
   apiName: "CellInvocation",
   displayName: "Cell Invocation",
   pluralDisplayName: "Cell Invocations",
-  description: "An incoming invocation of the vin-actor cell, representing the request to plan effects for a VIN-related operation.",
-  primaryKeyPropertyApiName: "invocationId",
-  titlePropertyApiName: "invocationId",
+  description: "An inbound invocation request targeting a Murakumo cell, representing the unit of work the actor must evaluate.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    invocationId: str(),
-    vinValue: str(),
+    entityId: str(),
+    invocationPayload: str(),
+    vinIdentifier: str(),
     invokedAt: ts(),
-    invocationSource: str(),
     isDenied: bool(),
-    entryId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objStorageProfileChunk = defineObject({
-  apiName: "StorageProfileChunk",
-  displayName: "Storage Profile Chunk",
-  pluralDisplayName: "Storage Profile Chunks",
-  description: "A chunk of the :kotoba/local-agent-kagi-chunks-v1 storage profile, representing a segment of the local agent's key-value store configuration.",
-  primaryKeyPropertyApiName: "chunkId",
-  titlePropertyApiName: "chunkId",
+export const objPlannerEffect = defineObject({
+  apiName: "PlannerEffect",
+  displayName: "Planner Effect",
+  pluralDisplayName: "Planner Effects",
+  description: "A :mst/put-record effect emitted by the Murakumo planner after all attestation gates pass.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    chunkId: str(),
-    chunkIndex: int(),
-    chunkSizeBytes: int(),
-    isVerified: bool(),
-    verifiedAt: ts(),
-    effectId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objActorManifestEntry = defineObject({
-  apiName: "ActorManifestEntry",
-  displayName: "Actor Manifest Entry",
-  pluralDisplayName: "Actor Manifest Entrys",
-  description: "A single entry from the actor-manifest.jsonld declaring capabilities, triggers, runtime, or pipelines for the vin-actor boundary.",
-  primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "entryId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entryId: str(),
-    entryType: str(),
-    entryLabel: str(),
-    isActive: bool(),
-    declaredAt: ts(),
-    fragmentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    effectType: str(),
+    effectPayload: str(),
+    emittedAt: ts(),
+    isEmitted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,50 +206,81 @@ export const objDidDocumentFragment = defineObject({
   apiName: "DidDocumentFragment",
   displayName: "DID Document Fragment",
   pluralDisplayName: "DID Document Fragments",
-  description: "A fragment from the published .well-known/did.json, representing a verifiable identity declaration for the vin-actor boundary.",
-  primaryKeyPropertyApiName: "fragmentId",
-  titlePropertyApiName: "fragmentId",
+  description: "A published fragment of the Decentralized Identifier document for the vin-actor boundary.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    fragmentId: str(),
-    didValue: str(),
-    verificationMethodCount: int(),
+    entityId: str(),
+    didIdentifier: str(),
+    fragmentDigest: str(),
     isPublished: bool(),
     publishedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkInvocationRequiresGates = defineLink({
-  apiName: "invocationRequiresGates",
-  one: {
-    object: objCellInvocation,
-    metadata: {
-      apiName: "requiredGates",
-      displayName: "requiredGates",
-      pluralDisplayName: "requiredGates",
-      visibility: "NORMAL",
-    },
+export const objVinAttestationGate = defineObject({
+  apiName: "VinAttestationGate",
+  displayName: "VIN Attestation Gate",
+  pluralDisplayName: "VIN Attestation Gates",
+  description: "A required attestation gate that must be satisfied before the planner may emit any effect for a cell invocation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    gateKind: str(),
+    isSatisfied: bool(),
+    satisfiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objVinAttestationGate,
-    metadata: {
-      apiName: "invocationsRequiring",
-      displayName: "invocationsRequiring",
-      pluralDisplayName: "invocationsRequiring",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "invocationId",
 });
 
-export const linkInvocationProducesEffects = defineLink({
-  apiName: "invocationProducesEffects",
+export const objStorageProfileChunk = defineObject({
+  apiName: "StorageProfileChunk",
+  displayName: "Storage Profile Chunk",
+  pluralDisplayName: "Storage Profile Chunks",
+  description: "A verified chunk of the storage-profile.edn, used to validate the actor's storage posture.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    chunkIndex: int(),
+    chunkDigest: str(),
+    isVerified: bool(),
+    verifiedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkCellInvocationProducesPlannerEffect = defineLink({
+  apiName: "cellInvocationProducesPlannerEffect",
   one: {
     object: objCellInvocation,
     metadata: {
@@ -261,40 +293,40 @@ export const linkInvocationProducesEffects = defineLink({
   toMany: {
     object: objPlannerEffect,
     metadata: {
-      apiName: "producingInvocation",
-      displayName: "producingInvocation",
-      pluralDisplayName: "producingInvocation",
+      apiName: "originatingInvocation",
+      displayName: "originatingInvocation",
+      pluralDisplayName: "originatingInvocation",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "invocationId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkEffectTargetsChunk = defineLink({
-  apiName: "effectTargetsChunk",
+export const linkPlannerEffectRequiresAttestationGate = defineLink({
+  apiName: "plannerEffectRequiresAttestationGate",
   one: {
     object: objPlannerEffect,
     metadata: {
-      apiName: "targetedChunks",
-      displayName: "targetedChunks",
-      pluralDisplayName: "targetedChunks",
+      apiName: "requiredGates",
+      displayName: "requiredGates",
+      pluralDisplayName: "requiredGates",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objStorageProfileChunk,
+    object: objVinAttestationGate,
     metadata: {
-      apiName: "targetingEffects",
-      displayName: "targetingEffects",
-      pluralDisplayName: "targetingEffects",
+      apiName: "satisfiedByEffect",
+      displayName: "satisfiedByEffect",
+      pluralDisplayName: "satisfiedByEffect",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "effectId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkManifestDeclaresCapability = defineLink({
-  apiName: "manifestDeclaresCapability",
+export const linkActorManifestEntryDeclaresCellInvocation = defineLink({
+  apiName: "actorManifestEntryDeclaresCellInvocation",
   one: {
     object: objActorManifestEntry,
     metadata: {
@@ -307,68 +339,118 @@ export const linkManifestDeclaresCapability = defineLink({
   toMany: {
     object: objCellInvocation,
     metadata: {
-      apiName: "declaringManifestEntry",
-      displayName: "declaringManifestEntry",
-      pluralDisplayName: "declaringManifestEntry",
+      apiName: "declaringEntry",
+      displayName: "declaringEntry",
+      pluralDisplayName: "declaringEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entryId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkDidFragmentIdentifiesActor = defineLink({
-  apiName: "didFragmentIdentifiesActor",
+export const linkDidDocumentFragmentPublishesManifestEntry = defineLink({
+  apiName: "didDocumentFragmentPublishesManifestEntry",
   one: {
     object: objDidDocumentFragment,
     metadata: {
-      apiName: "identifiedEntries",
-      displayName: "identifiedEntries",
-      pluralDisplayName: "identifiedEntries",
+      apiName: "publishedEntries",
+      displayName: "publishedEntries",
+      pluralDisplayName: "publishedEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objActorManifestEntry,
     metadata: {
-      apiName: "identifyingFragment",
-      displayName: "identifyingFragment",
-      pluralDisplayName: "identifyingFragment",
+      apiName: "referencedByFragment",
+      displayName: "referencedByFragment",
+      pluralDisplayName: "referencedByFragment",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "fragmentId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionVerifyAttestationGate = defineCreateObjectAction({
-  objectType: objVinAttestationGate,
-  apiName: "verify-attestation-gate",
-  displayName: "Verify Attestation Gate",
-  description: "Marks an attestation gate as satisfied, updating isSatisfied and satisfiedAt. This is a prerequisite for any effect emission.",
-  status: "active",
-  parameterConfiguration: {
-    gateId: reqStr(),
-    gateName: reqStr(),
-    isSatisfied: reqBool(),
-    satisfiedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkStorageProfileChunkVerifiesAttestationGate = defineLink({
+  apiName: "storageProfileChunkVerifiesAttestationGate",
+  one: {
+    object: objStorageProfileChunk,
+    metadata: {
+      apiName: "verifyingChunks",
+      displayName: "verifyingChunks",
+      pluralDisplayName: "verifyingChunks",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objVinAttestationGate,
+    metadata: {
+      apiName: "verifiedByChunk",
+      displayName: "verifiedByChunk",
+      pluralDisplayName: "verifiedByChunk",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionEmitPlannerEffect = defineCreateObjectAction({
-  objectType: objPlannerEffect,
-  apiName: "emit-planner-effect",
-  displayName: "Emit Planner Effect",
-  description: "Emits a planned :mst/put-record effect by setting isEmitted to true and recording emittedAt. Blocked if any required gate is unsatisfied.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "vinActorBoundaryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "vinActorBoundaryGovernedRecords",
+      displayName: "vinActorBoundaryGovernedRecords",
+      pluralDisplayName: "vinActorBoundaryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifestEntry,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "vinActorBoundaryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "vinActorBoundaryDomainItems",
+      displayName: "vinActorBoundaryDomainItems",
+      pluralDisplayName: "vinActorBoundaryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifestEntry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionActivateManifestEntry = defineCreateObjectAction({
+  objectType: objActorManifestEntry,
+  apiName: "activate-manifest-entry",
+  displayName: "Activate Manifest Entry",
+  description: "Marks a manifest entry as active, enabling it to participate in cell invocation routing.",
   status: "active",
   parameterConfiguration: {
-    effectId: reqStr(),
-    effectType: reqStr(),
-    recordKey: reqStr(),
-    payloadHash: reqStr(),
+    entityId: reqStr(),
+    entryKind: reqStr(),
+    manifestDigest: reqStr(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -381,13 +463,13 @@ export const actionDenyCellInvocation = defineCreateObjectAction({
   objectType: objCellInvocation,
   apiName: "deny-cell-invocation",
   displayName: "Deny Cell Invocation",
-  description: "Denies an incoming cell invocation by setting isDenied to true, preventing any effect emission for this invocation.",
+  description: "Sets the invocation to denied state, blocking any planner effect emission for this invocation.",
   status: "active",
   parameterConfiguration: {
-    invocationId: reqStr(),
-    vinValue: reqStr(),
+    entityId: reqStr(),
+    invocationPayload: reqStr(),
+    vinIdentifier: reqStr(),
     invokedAt: reqTs(),
-    invocationSource: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,36 +478,17 @@ export const actionDenyCellInvocation = defineCreateObjectAction({
   },
 });
 
-export const actionVerifyStorageChunk = defineCreateObjectAction({
-  objectType: objStorageProfileChunk,
-  apiName: "verify-storage-chunk",
-  displayName: "Verify Storage Chunk",
-  description: "Marks a storage profile chunk as verified, setting isVerified to true and recording verifiedAt.",
+export const actionEmitPlannerEffect = defineCreateObjectAction({
+  objectType: objPlannerEffect,
+  apiName: "emit-planner-effect",
+  displayName: "Emit Planner Effect",
+  description: "Emits a :mst/put-record effect, gated on all required attestation gates being satisfied.",
   status: "active",
   parameterConfiguration: {
-    chunkId: reqStr(),
-    chunkIndex: reqInt(),
-    chunkSizeBytes: reqInt(),
-    isVerified: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateManifestEntry = defineCreateObjectAction({
-  objectType: objActorManifestEntry,
-  apiName: "activate-manifest-entry",
-  displayName: "Activate Manifest Entry",
-  description: "Activates a manifest entry by setting isActive to true, enabling the associated capability, trigger, runtime, or pipeline.",
-  status: "active",
-  parameterConfiguration: {
-    entryId: reqStr(),
-    entryType: reqStr(),
-    entryLabel: reqStr(),
-    isActive: reqBool(),
+    entityId: reqStr(),
+    effectType: reqStr(),
+    effectPayload: reqStr(),
+    emittedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +501,51 @@ export const actionPublishDidFragment = defineCreateObjectAction({
   objectType: objDidDocumentFragment,
   apiName: "publish-did-fragment",
   displayName: "Publish DID Fragment",
-  description: "Publishes a DID document fragment by setting isPublished to true and recording publishedAt.",
+  description: "Publishes a DID document fragment to the well-known DID endpoint.",
   status: "active",
   parameterConfiguration: {
-    fragmentId: reqStr(),
-    didValue: reqStr(),
-    verificationMethodCount: reqInt(),
+    entityId: reqStr(),
+    didIdentifier: reqStr(),
+    fragmentDigest: reqStr(),
     isPublished: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyAttestationGate = defineCreateObjectAction({
+  objectType: objVinAttestationGate,
+  apiName: "verify-attestation-gate",
+  displayName: "Verify Attestation Gate",
+  description: "Marks an attestation gate as satisfied, unblocking planner effect emission.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    gateKind: reqStr(),
+    isSatisfied: reqBool(),
+    satisfiedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyStorageChunk = defineCreateObjectAction({
+  objectType: objStorageProfileChunk,
+  apiName: "verify-storage-chunk",
+  displayName: "Verify Storage Chunk",
+  description: "Verifies the integrity of a storage profile chunk against its expected digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    chunkIndex: reqInt(),
+    chunkDigest: reqStr(),
+    isVerified: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

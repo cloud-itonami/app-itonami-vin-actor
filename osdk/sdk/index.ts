@@ -15,6 +15,8 @@ export {
   ActorManifestEntry,
   CellInvocation,
   DidDocumentFragment,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PlannerEffect,
   StorageProfileChunk,
   VinAttestationGate,

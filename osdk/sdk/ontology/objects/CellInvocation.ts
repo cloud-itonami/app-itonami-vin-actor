@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VinAttestationGate } from './VinAttestationGate.js';
 import type { PlannerEffect } from './PlannerEffect.js';
 import type { ActorManifestEntry } from './ActorManifestEntry.js';
 import type {
@@ -19,26 +18,33 @@ import type {
 
 export namespace CellInvocation {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entryId'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'invocationId'
-    | 'invocationSource'
+    | 'invocationPayload'
     | 'invokedAt'
     | 'isDenied'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'vinValue';
+    | 'vinIdentifier';
 
   export interface Links {
-    readonly declaringManifestEntry: $SingleLinkAccessor<ActorManifestEntry>;
+    readonly declaringEntry: $SingleLinkAccessor<ActorManifestEntry>;
     readonly producedEffects: PlannerEffect.ObjectSet;
-    readonly requiredGates: VinAttestationGate.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,9 +60,9 @@ export namespace CellInvocation {
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntityId'
      */
-    readonly entryId: $PropType['string'] | undefined;
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -72,15 +78,9 @@ export namespace CellInvocation {
     /**
      *   property status: active
      *
-     *   display name: 'InvocationId'
+     *   display name: 'InvocationPayload'
      */
-    readonly invocationId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'InvocationSource'
-     */
-    readonly invocationSource: $PropType['string'] | undefined;
+    readonly invocationPayload: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,6 +96,18 @@ export namespace CellInvocation {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -108,9 +120,9 @@ export namespace CellInvocation {
     /**
      *   property status: active
      *
-     *   display name: 'VinValue'
+     *   display name: 'VinIdentifier'
      */
-    readonly vinValue: $PropType['string'] | undefined;
+    readonly vinIdentifier: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,16 +144,16 @@ export interface CellInvocation extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CellInvocation';
-  primaryKeyApiName: 'invocationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CellInvocation.ObjectSet;
     props: CellInvocation.Props;
     linksType: CellInvocation.Links;
     strictProps: CellInvocation.StrictProps;
-    requiredProps: 'invocationId';
+    requiredProps: 'entityId';
     apiName: 'CellInvocation';
-    description: 'An incoming invocation of the vin-actor cell, representing the request to plan effects for a VIN-related operation.';
+    description: 'An inbound invocation request targeting a Murakumo cell, representing the unit of work the actor must evaluate.';
     displayName: 'Cell Invocation';
     icon: {
       type: 'blueprint';
@@ -150,20 +162,25 @@ export interface CellInvocation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      declaringManifestEntry: $ObjectMetadata.Link<ActorManifestEntry, false>;
+      declaringEntry: $ObjectMetadata.Link<ActorManifestEntry, false>;
       producedEffects: $ObjectMetadata.Link<PlannerEffect, true>;
-      requiredGates: $ObjectMetadata.Link<VinAttestationGate, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'invocationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +196,9 @@ export interface CellInvocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntityId'
        */
-      entryId: $PropertyDef<'string', 'nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,15 +214,9 @@ export interface CellInvocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InvocationId'
+       *   display name: 'InvocationPayload'
        */
-      invocationId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'InvocationSource'
-       */
-      invocationSource: $PropertyDef<'string', 'nullable', 'single'>;
+      invocationPayload: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,6 +232,18 @@ export interface CellInvocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -233,13 +256,13 @@ export interface CellInvocation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VinValue'
+       *   display name: 'VinIdentifier'
        */
-      vinValue: $PropertyDef<'string', 'nullable', 'single'>;
+      vinIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.CellInvocation';
     status: 'ACTIVE';
-    titleProperty: 'invocationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -249,7 +272,7 @@ export const CellInvocation = {
   type: 'object',
   apiName: 'CellInvocation',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'invocationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CellInvocation',
